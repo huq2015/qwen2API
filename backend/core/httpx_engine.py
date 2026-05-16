@@ -7,7 +7,10 @@ httpx_engine.py — 用 curl_cffi 直连 Qwen API（Chrome TLS 指纹）
 import asyncio
 import json
 import logging
+import os
 from curl_cffi.requests import AsyncSession
+
+from backend.core.config import settings
 
 log = logging.getLogger("qwen2api.httpx_engine")
 
@@ -49,6 +52,10 @@ async def _get_global_session() -> AsyncSession:
             return _global_session
 
         _global_session = AsyncSession(impersonate=_IMPERSONATE, timeout=30)
+        proxy_url = settings.PROXY_URL or os.getenv("ALL_PROXY") or os.getenv("HTTPS_PROXY") or os.getenv("HTTP_PROXY")
+        if proxy_url:
+            log.info(f"[HttpxEngine] 使用代理: {proxy_url}")
+            _global_session.proxies = {"http": proxy_url, "https": proxy_url}
         log.info("[HttpxEngine] ✅ 全局连接池已初始化")
         return _global_session
 
