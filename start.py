@@ -10,7 +10,6 @@ import sys
 import subprocess
 import time
 import signal
-import shutil
 from pathlib import Path
 
 WORKSPACE_DIR = Path(__file__).parent.absolute()
@@ -72,60 +71,26 @@ def fetch_browser():
         print(f"⚠ 浏览器内核下载异常: {e}")
 
 
-def _resolve_nodejs() -> str:
-    """查找 node/npm 可执行文件路径，优先使用项目父目录的安装。"""
-    # 检查 PATH 中是否已有 node
-    node = shutil.which("node")
-    if node:
-        return os.path.dirname(node)
-    # 在项目父目录中查找
-    parent = WORKSPACE_DIR.parent
-    for candidate in sorted(parent.glob("nodejs*"), reverse=True):
-        node_dir = candidate / "node-v22.14.0-win-x64" if candidate.is_dir() else candidate
-        if (node_dir / "node.exe").exists():
-            return str(node_dir)
-        if (candidate / "node.exe").exists():
-            return str(candidate)
-    # 最后尝试常见安装路径
-    for p in [
-        r"C:\Program Files\nodejs",
-        r"C:\Program Files (x86)\nodejs",
-    ]:
-        if Path(p).joinpath("node.exe").exists():
-            return p
-    return ""
-
-
 def start_frontend() -> subprocess.Popen:
     print("⚡ [3/4] 启动前端开发服务器...")
     is_windows = os.name == "nt"
-
-    node_dir = _resolve_nodejs()
-    env = os.environ.copy()
-    if node_dir:
-        env["PATH"] = node_dir + os.pathsep + env.get("PATH", "")
-        npm_cmd = os.path.join(node_dir, "npm.cmd" if is_windows else "npm")
-        npx_cmd = os.path.join(node_dir, "npx.cmd" if is_windows else "npx")
-    else:
-        npm_cmd = "npm"
-        npx_cmd = "npx"
 
     if not (FRONTEND_DIR / "node_modules").exists():
         print("  -> 正在执行 npm install...")
         try:
             subprocess.check_call(
-                [npm_cmd, "install"],
+                "npm install" if is_windows else ["npm", "install"],
                 cwd=FRONTEND_DIR,
-                env=env,
+                shell=is_windows,
             )
         except subprocess.CalledProcessError as e:
             print(f"❌ npm install 失败: {e}")
             sys.exit(1)
 
     proc = subprocess.Popen(
-        [npm_cmd, "run", "dev"],
+        "npm run dev" if is_windows else ["npm", "run", "dev"],
         cwd=FRONTEND_DIR,
-        env=env,
+        shell=is_windows,
     )
     print(f"✓ 前端已启动 (PID: {proc.pid})  →  http://127.0.0.1:5174")
     return proc

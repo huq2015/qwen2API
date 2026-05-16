@@ -1,41 +1,45 @@
+# Node
+node_modules/
+dist/
+dist-ssr/
+*.local
+
 # Python
 __pycache__/
 *.py[cod]
-*.egg-info/
-dist/
-build/
-*.egg
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
+*$py.class
+*.so
 
-# Virtual Environment
-.venv/
-venv/
-env/
+# Data and Logs
+data/*.json
+logs/
+legacy/
+*legacy*.py
 
-# Environment
+# Tests and scripts
+test_*.py
+add_account.py
+fix_*.py
+
+# Env
 .env
-!.env.example
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
 
 # IDE
 .vscode/
 .idea/
-*.swp
-*.swo
+.claude/
+.worktrees/
+.gitignore
+*.suo
+*.ntvs
+*.njsproj
+*.sln
+*.sw?
 
-# OS
-.DS_Store
-Thumbs.db
-
-# Logs
-logs/
-*.log
-
-# Data (runtime generated)
-data/*.json
-data/context_files/
-
-# Node
-node_modules/
-frontend/dist/
+# local cleanup
+tests/
+docs/superpowers/
