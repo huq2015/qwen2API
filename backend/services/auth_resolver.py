@@ -2,6 +2,7 @@ import asyncio
 import html as html_lib
 import json
 import logging
+import os
 import random
 import re
 import string
@@ -29,7 +30,11 @@ async def _verify_qwen_token(token: str) -> bool:
             "Origin": "https://chat.qwen.ai",
             "Connection": "keep-alive"
         }
-        async with httpx.AsyncClient(timeout=15) as client:
+        client_kwargs = {"timeout": 15}
+        proxy_url = settings.PROXY_URL or os.getenv("ALL_PROXY") or os.getenv("HTTPS_PROXY") or os.getenv("HTTP_PROXY")
+        if proxy_url:
+            client_kwargs["proxy"] = httpx.Proxy(url=proxy_url)
+        async with httpx.AsyncClient(**client_kwargs) as client:
             resp = await client.get(f"{BASE_URL}/api/v1/auths/", headers=headers)
         if resp.status_code != 200:
             return False

@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     RATE_LIMIT_BASE_COOLDOWN: int = int(os.getenv("RATE_LIMIT_BASE_COOLDOWN", 600))
     RATE_LIMIT_MAX_COOLDOWN: int = int(os.getenv("RATE_LIMIT_MAX_COOLDOWN", 3600))
 
+    # 代理配置（SOCKS5/HTTP 代理，用于访问 chat.qwen.ai）
+    PROXY_URL: str = os.getenv("PROXY_URL", "")
+
     # 日志
     LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO")
 

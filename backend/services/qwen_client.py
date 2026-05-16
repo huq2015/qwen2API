@@ -1,11 +1,13 @@
 import json
 import logging
+import os
 import time
 from typing import AsyncIterator
 
 import httpx
 
 from backend.core.account_pool import AccountPool
+from backend.core.config import settings
 from backend.services.auth_resolver import BASE_URL, AuthResolver
 from backend.upstream.payload_builder import build_chat_payload
 from backend.upstream.qwen_executor import QwenExecutor
@@ -28,12 +30,20 @@ class QwenClient:
         )
         # 增加 read timeout 以支持长任务（工具调用可能需要更长时间）
         timeout = httpx.Timeout(connect=30.0, read=300.0, write=30.0, pool=30.0)
-        self._http_client = httpx.AsyncClient(
+
+        client_kwargs = dict(
             limits=limits,
             timeout=timeout,
             http2=True,
             follow_redirects=True,
         )
+
+        proxy_url = settings.PROXY_URL or os.getenv("ALL_PROXY") or os.getenv("HTTPS_PROXY") or os.getenv("HTTP_PROXY")
+        if proxy_url:
+            log.info(f"[QwenClient] 使用代理: {proxy_url}")
+            client_kwargs["proxy"] = httpx.Proxy(url=proxy_url)
+
+        self._http_client = httpx.AsyncClient(**client_kwargs)
 
     async def __aenter__(self):
         return self
